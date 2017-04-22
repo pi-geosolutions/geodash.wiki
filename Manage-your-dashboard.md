@@ -50,14 +50,68 @@ Mots clé dans les expressions
 - $year$ l'expression extrait l'année dans les noms de fichiers. L'année est pas un datetime, elle représente seulement une catégorie, le service renvoie alors la liste des catégories trouvées en plus des données.
 Pour year, la dernière année est retirée des résultats pour ne pas traiter l'année en cours.
 - $month$ idem que $year$, c'est une catégorie, mais la dernière catégorie est conservée.
-- $dateYYmm$ date indique que le pattern est un datetime, la suite du pattern est un format de date type ISO, on peut avoir YYYYmmdd YYYY mm YYYYmmddThh:mm:ss etc...
-- 
-- 
-RainMm_$year$_days.tif
+- $dateYYmm$ date indique que le pattern est un datetime, la suite du pattern est un format de date type ISO, on peut avoir YYYYMMdd YYYY YYYYMMddThh:mm:ss etc...
+- ----$dateMMdd$ ---- Indique que l'année est modifiable, les 4 - correspondent aux 4 chiffres de l'année. Couplé à la date, le pattern est transformé dynamiquement en 2016$dateMMdd$ par exemple, on peut ainsi extraire le datetime dynamiquement pour chaque fichier.
+
+Exemples de patterns
+```
+mpe_$dateyyMMdd_HHmm$.png
+RainCum----$dateMMdd$.tif
+ESA$month$.tif
+africa_rfe.$dateyyyyMMdd$.tif
+```
 
 Exemple de source de donnée simple.
 On veut afficher un graphique colonnes avec la quantité de pluie ces 15 dernières années.
-On créer une datasource, son nom n'importe pas, c'est juste pour mieux s'y retrouver.
 
 ![image](https://cloud.githubusercontent.com/assets/1491924/25302790/b5328794-2746-11e7-8aa4-3d3122b4c833.png)
 
+## Graphique
+La configuration du graph est une configuration Highchart avec des fonctions helpers pour traiter des besoins particuliers.
+
+voir
+- examples: https://www.highcharts.com/demo
+- doc: http://api.highcharts.com/highcharts
+
+### Les helpers:
+- monthInYearAxisLabelFormatter
+- periodFormatter
+- monthInYearAxisLabelPositioner
+
+```json
+    "xAxis": {
+        "labels": {
+            "formatter": "$eval:monthInYearAxisLabelFormatter"
+        }
+    },
+```
+
+```json
+    "yAxis": {
+        "tickInterval": 30.41,
+        "tickPositioner": "$eval:monthInYearAxisLabelPositioner",
+```
+
+### Regression linéaire
+Un plugin permet de calculer automatiquement les regressions linéaires
+
+```json
+    "series": [
+        {
+            "name": "% jours de pluie",
+            "zIndex": 0,
+            "type": "column",
+            "tooltip": {
+                "valueSuffix": " %"
+            },
+            "regression": true ,
+            "regressionSettings": {
+                "type": "linear",
+                "name": "Regression",
+                "color":  "rgba(223, 83, 83, .9)",
+                "enableMouseTracking": false,
+                "hideInLegend": true
+            }
+        }
+    ]
+```
